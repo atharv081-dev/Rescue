@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ResQLink – Disaster SOS &amp; Emergency Response</title>
+<meta name="claude:search" content="ResQLink is a prototype disaster SOS and emergency response website. Civilians press an SOS button with a 5 second countdown, pick or AI-suggest a disaster type, share location, see a facility map and safety guidance. A separate personnel portal manages incidents. Similar to an emergency dispatch or crisis reporting app.">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#0f1b2a;--mut:#51606f;--line:#cbd5df;--nav:#0b1623;--navink:#eaf1f8;--red:#d62828;--grn:#1b7f4b;--blu:#1f6fd1;--org:#b86a00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1623;--card:#13263a;--ink:#eaf1f8;--mut:#9db0c3;--line:#294159;--red:#ff5a5a;--grn:#4cc88a;--blu:#6aa7ff;--org:#f2b43a;--nav:#07101a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1623;--card:#13263a;--ink:#eaf1f8;--mut:#9db0c3;--line:#294159;--red:#ff5a5a;--grn:#4cc88a;--blu:#6aa7ff;--org:#f2b43a;--nav:#07101a;color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3{margin:0 0 .5rem;line-height:1.15}h1{font-size:clamp(2rem,6vw,3.4rem)}h2{font-size:1.6rem}h3{font-size:1.1rem}
+p{margin:0 0 .8rem}a{color:var(--blu)}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:50;background:var(--nav);color:var(--navink)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.2rem;color:inherit;text-decoration:none}.brand i{color:var(--red);font-style:normal}
+nav{display:flex;gap:14px;align-items:center;font-size:.92rem}nav a{color:var(--navink);text-decoration:none}
+.proto{background:var(--org);color:#111;text-align:center;font-size:.85rem;padding:4px 10px;font-weight:600}
+#net{text-align:center;font-weight:600;padding:5px;font-size:.9rem}#net.off{background:#7a1c1c;color:#fff}
+button,.btn{font:inherit;cursor:pointer;border-radius:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;font-weight:600;text-decoration:none;display:inline-block}
+.btn.p,button.p{background:var(--red);border-color:var(--red);color:#fff}.sm{padding:5px 10px;font-size:.85rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hero{background:var(--nav);color:var(--navink);padding:44px 0 52px;text-align:center}
+.hero p{max-width:60ch;margin-left:auto;margin-right:auto;color:#b9c8d8}
+#sos{width:190px;height:190px;border-radius:50%;background:var(--red);color:#fff;border:8px solid #ffb3b3;font-size:3rem;font-weight:900;margin:18px 0;box-shadow:0 0 0 0 #d6282899;animation:pu 2.2s infinite}
+@keyframes pu{70%{box-shadow:0 0 0 22px #d6282800}}
+@media(prefers-reduced-motion:reduce){#sos{animation:none}html{scroll-behavior:auto}}
+section.b{padding:40px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:8px}summary{cursor:pointer;font-weight:700}
+ul{margin:.3rem 0 .8rem;padding-left:20px}
+#flow,#portal{display:none}
+#flow.on{display:block;position:fixed;inset:0;z-index:100;background:#000b;overflow:auto;padding:16px}
+#flow .card{max-width:640px;margin:0 auto;padding:22px}
+#cd{font-size:5rem;font-weight:900;color:var(--red);text-align:center}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.dg button[aria-pressed="true"]{background:var(--blu);border-color:var(--blu);color:#fff}
+input,textarea,select{font:inherit;padding:8px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+textarea{width:100%}label{font-weight:600;display:block;margin:8px 0 3px}
+.err{color:var(--red);font-weight:600;min-height:1.3em}.ok{color:var(--grn);font-weight:600}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:10px;border:1px solid var(--line);font-weight:700;display:inline-block;margin-right:4px}
+.sim{background:var(--org);color:#111;border-color:var(--org)}.crit{background:var(--red);color:#fff;border-color:var(--red)}
+.map{height:340px;border:1px solid var(--line);border-radius:8px;background:repeating-linear-gradient(0deg,transparent 0 39px,var(--line) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,var(--line) 39px 40px),var(--card)}
+.leaflet-container{overflow:hidden;position:relative;touch-action:none}.leaflet-pane,.leaflet-marker-icon{position:absolute;left:0;top:0}.leaflet-pane{z-index:400}.leaflet-overlay-pane svg{max-width:none!important;position:absolute;left:0;top:0}.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-left{left:0}.leaflet-bottom{bottom:0}.leaflet-right{right:0}.leaflet-control{position:relative;pointer-events:auto;float:left;clear:both;margin:10px}
+.leaflet-control-zoom a{display:block;width:32px;height:32px;line-height:32px;text-align:center;background:var(--card);color:var(--ink);border:1px solid var(--line);text-decoration:none;font-size:20px}
+.flt label{display:inline-flex;gap:4px;align-items:center;margin:4px 12px 4px 0;font-weight:400}
+.inc{border-left:6px solid var(--org)}.inc.c{border-left-color:var(--red)}.inc.r{border-left-color:var(--grn);opacity:.8}
+.pn{background:var(--nav);color:var(--navink);padding:26px 0}.pn .card{color:var(--ink)}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.kpi .card{min-width:120px;text-align:center}.kpi b{font-size:1.8rem;display:block}
+.leaflet-tile,.leaflet-tile-container,.leaflet-layer{position:absolute;left:0;top:0}.leaflet-tile{max-width:none!important;user-select:none}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}
+footer{padding:26px 0;color:var(--mut);font-size:.88rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="proto">PROTOTYPE: reports are stored in this browser only. No real emergency service is contacted. In danger, call 112.</div>
+<div id="net"></div>
+<header><div class="wrap"><a class="brand" href="#" id="home-l"><i>●</i> ResQLink</a>
+<nav><a href="#prep">Prepare</a><a href="#guides">Safety guides</a><a href="#facilities">Facilities</a><button class="sm" id="pbtn">Personnel login</button></nav></div></header>
+
+<main id="home">
+<section class="hero"><div class="wrap">
+<h1>In an emergency, press SOS.</h1>
+<p>Tell us what is happening and where you are. You get safety steps and nearby help right away. You have 5 seconds to cancel.</p>
+<button id="sos" aria-label="Activate SOS emergency report">SOS</button>
+<p>Call <b>112</b> (India emergency) first if you can.</p>
+</div></section>
+
+<section class="b"><div class="wrap"><h2>How it works</h2><div class="grid">
+<div class="card"><h3>1. Press SOS</h3><p>5-second countdown with cancel and skip.</p></div>
+<div class="card"><h3>2. Identify</h3><p>Pick the disaster, or describe it for a suggestion you can correct.</p></div>
+<div class="card"><h3>3. Share location</h3><p>Use GPS with your permission, or type coordinates.</p></div>
+<div class="card"><h3>4. Get guidance</h3><p>See safety steps, facilities and a delivery status that says exactly what was and was not sent.</p></div></div></div></section>
+
+<section class="b" id="prep"><div class="wrap"><h2>Prepare before disaster strikes</h2><div class="grid">
+<div class="card"><h3>Emergency kit</h3><ul><li>3 days of water and food</li><li>First-aid kit, medicines</li><li>Torch, whistle, power bank</li><li>Copies of ID documents</li></ul></div>
+<div class="card"><h3>Family plan</h3><ul><li>Pick a meeting point</li><li>Save 112 and a relative’s number</li><li>Know your nearest shelter</li></ul></div>
+<div class="card"><h3>Stay informed</h3><ul><li>Follow IMD and NDMA alerts</li><li>Keep a battery radio</li></ul></div></div></div></section>
+
+<section class="b" id="guides"><div class="wrap"><h2>Disaster safety guides</h2><div id="gl"></div>
+<p>Source: summarised from general NDMA India public guidance. Always follow instructions from local authorities.</p></div></section>
+
+<section class="b" id="facilities"><div class="wrap"><h2>Nearby emergency facilities</h2>
+<p><span class="tag sim">SIMULATED</span> Facility markers are generated sample data, not verified real locations. The terrain is generated for this prototype because this hosted page cannot load real map tiles, so hills, water, roads and place names are not real. A deployed version would use Leaflet with OpenStreetMap or satellite tiles.</p>
+<button id="loc2" class="p">Show facilities near me</button> <span id="mmsg" class="err"></span>
+<div class="flt" id="flt"></div><div class="map" id="cmap" role="application" aria-label="Emergency map"></div>
+<div class="card" id="minfo" style="margin-top:10px">Tap a marker for details.</div><div id="flist"></div></div></section>
+</main>
+
+<main id="portal"><div class="pn"><div class="wrap">
+<div id="lg" class="card" style="max-width:460px"><h2>Authorized personnel login</h2>
+<p><span class="tag sim">DEMO ONLY</span> This login is checked in the browser and is not secure. A real deployment needs server-side authentication, hashed credentials, MFA and audit logs.</p>
+<form id="lf" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="username" style="width:100%"><label for="cd2">Access code</label><input id="cd2" type="password" autocomplete="current-password" style="width:100%"><p class="err" id="le"></p><button class="p" id="lb">Sign in</button></form>
+<details><summary>Demo accounts</summary><ul><li>admin@demo.test / ADMIN-4821</li><li>medical@demo.test / MED-3057</li><li>fire@demo.test / FIRE-7712</li><li>police@demo.test / POL-9034</li></ul></details></div>
+<div id="db" style="display:none;color:var(--navink)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 id="who"></h2><button id="lo">Sign out</button></div>
+<div class="kpi" id="kpi"></div>
+<div class="card flt" style="margin-bottom:12px;color:var(--ink)"><label>Category <select id="fc"></select></label> <label>Status <select id="fs"><option value="">All</option><option>New</option><option>Accepted</option><option>Assigned</option><option>Resolved</option></select></label> <label>Urgency <select id="fu"><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option></select></label></div>
+<div class="map" id="pmap"></div><div id="il" style="margin-top:12px;color:var(--ink)"></div></div>
+</div></div></main>
+
+<footer><div class="wrap">Emergency numbers (India): 112 national, 108 ambulance, 101 fire, 100 police. ResQLink is a student prototype and does not replace official emergency services. Location data stays in your browser in this version.</div></footer>
+
+<div id="flow" role="dialog" aria-modal="true" aria-label="SOS report"><div class="card">
+<div id="s0"><h2 style="text-align:center">Sending SOS in…</h2><div id="cd" aria-live="assertive">5</div><div style="text-align:center"><button id="cx" class="p">CANCEL</button> <button id="sk">SKIP COUNTDOWN</button></div></div>
+<div id="s1" hidden><h2>What is happening?</h2><div class="dg" id="dg"></div>
+<h3>Or describe it (any language)</h3><label for="kw">Keywords</label><input id="kw" style="width:100%" placeholder="e.g. water rising, trapped, shaking"><label for="img">Photo (optional)</label><input id="img" type="file" accept="image/*"><p><button id="ai">Ask AI to identify</button></p><div id="ao" aria-live="polite"></div>
+<p class="err" id="e1"></p><button class="p" id="n1">Continue (everything is optional)</button> <button class="cl">Close</button></div>
+<div id="s2" hidden><h2>Your location</h2><p>Your browser will ask for permission. Or tap the map to drop a pin, or type coordinates. All optional. Location is used only for this report and the map, and is stored on this device in this prototype.</p>
+<button id="gps" class="p">Use my location</button><p id="lm" aria-live="polite"></p><div class="map" id="pick" style="height:260px"></div><p><small>Tap the map to drop a pin.</small></p>
+<label for="la">Latitude</label><input id="la" inputmode="decimal"> <label for="lo2">Longitude</label><input id="lo2" inputmode="decimal"> <button id="ml">Set manually</button>
+<p class="err" id="e2"></p><button class="p" id="n2">Continue (location is optional)</button> <button class="cl">Close</button></div>
+<div id="s3" hidden><h2>Review and send</h2><div id="sm" class="card"></div><label for="ds">Short description (max 300 characters)</label><textarea id="ds" rows="3" maxlength="300"></textarea><label style="font-weight:400"><input type="checkbox" id="inj"> People are injured or trapped</label>
+<p class="err" id="e3"></p><button class="p" id="sub">Submit SOS</button> <button class="cl">Close</button></div>
+<div id="s4" hidden><h2>SOS report</h2><div id="st" class="card"></div><h3>Do this now</h3><div id="gd"></div><div id="ai2" class="card" aria-live="polite"></div><h3>Nearest evacuation and safe grounds</h3><div id="ev"></div>
+<div class="card" id="smsb"><h3>SMS fallback</h3><p>If you have no internet, send the prepared text to a number provided by your local authority. No approved gateway is configured in this prototype.</p><label for="smn">Phone number</label><input id="smn" inputmode="tel"> <a class="btn" id="sml" href="#">Open SMS</a></div>
+<p><button class="p" id="tomap">Open emergency map</button> <button class="cl">Close</button></p></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var DB={get:function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v||d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+var D={
+earthquake:{n:'Earthquake',k:['shaking','tremor','quake','aftershock','cracks'],needs:['medical','fire','police'],u:3,d:['Drop, cover and hold on under sturdy furniture.','Stay away from windows and heavy objects.','When shaking stops, exit carefully to open ground.'],a:['Do not use lifts.','Do not re-enter damaged buildings.'],s:'Water, torch, first-aid kit, whistle, power bank',f:['hosp','evac','shel','sos']},
+flood:{n:'Flood',k:['flood','water rising','submerged','overflow','river','waterlogged','rain'],needs:['medical','police'],u:2,d:['Move to higher ground immediately.','Switch off electricity and gas if safe.','Keep your phone charged and stay in contact.'],a:['Do not walk or drive through flood water.','Do not touch fallen power lines.'],s:'Drinking water, dry food, medicines, documents in a waterproof bag',f:['shel','evac','hosp','sos']},
+cyclone:{n:'Cyclone',k:['cyclone','storm','hurricane','strong wind','surge','coast'],needs:['medical','police'],u:2,d:['Shelter in a strong building away from windows.','Follow evacuation orders from authorities.','Stay indoors until officials say it is safe.'],a:['Do not go near the coast.','Do not shelter under trees or hoardings.'],s:'Radio, torch, water, dry food, medicines',f:['shel','evac','hosp','sos']},
+wildfire:{n:'Wildfire',k:['fire','smoke','burning','forest','flames','wildfire'],needs:['fire','medical'],u:3,d:['Move away from the fire, upwind and downhill.','Cover nose and mouth with a wet cloth.','Alert neighbours and follow evacuation routes.'],a:['Do not try to outrun the fire uphill.','Do not return until authorities allow.'],s:'N95 mask, water, torch, important documents',f:['fire','shel','hosp','sos']},
+collapse:{n:'Building collapse',k:['collapse','collapsed','rubble','trapped','debris','fell down'],needs:['fire','medical','police'],u:3,d:['Move away from the structure to a safe open area.','If trapped, tap on pipes or use a whistle; do not shout for long.','Cover your mouth to avoid dust.'],a:['Do not light matches or lighters (gas leaks).','Do not move heavy debris yourself.'],s:'Whistle, phone, water, torch',f:['hosp','fire','pol','sos']},
+landslide:{n:'Landslide',k:['landslide','mudslide','slope','hill','boulders','mud'],needs:['medical','fire','police'],u:3,d:['Move away from the slide path, to higher stable ground.','Leave the area at once if you hear rumbling.','Warn others nearby.'],a:['Do not cross the slide area.','Do not return to the slope.'],s:'Torch, whistle, water, first-aid kit',f:['shel','evac','hosp','sos']},
+other:{n:'Other / Unknown',k:[],needs:['medical','police'],u:2,d:['Move to a safe place away from danger.','Call 112 if you can.','Stay where rescuers can find you.'],a:['Do not take risks to retrieve belongings.'],s:'Phone, power bank, water, ID',f:['hosp','fire','pol','shel','evac','pharm','sos']}};
+var LG={hosp:['Hospital','#2f80ed'],pharm:['Pharmacy','#56ccf2'],fire:['Fire station','#f2994a'],pol:['Police station','#9b8cff'],shel:['Shelter','#27ae60'],evac:['Evacuation ground','#6fcf97'],sos:['Other SOS (anonymised)','#eb5757']};
+var DC=[18.5204,73.8567];
+function km(a,b,c,d){var r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 12742*Math.asin(Math.sqrt(h))}
+function fac(la,ln){return[['hosp',.03,.02],['hosp',-.05,.04],['pharm',.01,-.015],['fire',-.02,-.03],['pol',.04,-.02],['shel',-.035,.01],['shel',.02,.05],['evac',-.01,-.06]].map(function(o,i){return{c:o[0],n:'Sample '+LG[o[0]][0].toLowerCase()+' '+(i+1),lat:la+o[1],lng:ln+o[2]}})}
+/* net */
+function net(){var n=$('#net');if(navigator.onLine){n.className='';n.textContent=''}else{n.className='off';n.textContent='You are offline. SOS reports will be saved on this device and marked PENDING.'}}
+function reps(){var r=DB.get('sos',null);if(!r){var t=Date.now();r=[{id:'DEMO-1',type:'flood',lat:18.53,lng:73.84,desc:'Sample: water entering ground floor',inj:false,time:new Date(t-36e5).toISOString(),status:'New',sim:true,urg:'High',needs:D.flood.needs,sync:'saved',team:'',hist:[]},{id:'DEMO-2',type:'collapse',lat:18.50,lng:73.88,desc:'Sample: wall collapse, one person trapped',inj:true,time:new Date(t-18e5).toISOString(),status:'New',sim:true,urg:'Critical',needs:D.collapse.needs,sync:'saved',team:'',hist:[]},{id:'DEMO-3',type:'landslide',lat:18.56,lng:73.80,desc:'Sample: road blocked by landslide',inj:false,time:new Date(t-72e5).toISOString(),status:'Assigned',sim:true,urg:'High',needs:D.landslide.needs,sync:'saved',team:'medical Team Alpha',hist:[]}];DB.set('sos',r)}return r}
+window.addEventListener('online',function(){var r=reps();r.forEach(function(x){if(x.sync==='pending'){x.sync='saved';x.hist.push({t:new Date().toISOString(),m:'Synced to prototype store after reconnect'})}});DB.set('sos',r);net();if(me)rd()});
+window.addEventListener('offline',net);net();
+/* guides */
+$('#gl').innerHTML=Object.keys(D).filter(function(k){return k!=='other'}).map(function(k){var d=D[k];return'<details><summary>'+d.n+'</summary><h3>Do now</h3><ul>'+d.d.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul><h3>Avoid</h3><ul>'+d.a.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul><p><b>Supplies:</b> '+d.s+'</p></details>'}).join('');
+/* views */
+function view(v){$('#home').style.display=v==='home'?'block':'none';$('#portal').style.display=v==='portal'?'block':'none';if(v==='portal'&&me)rd();scrollTo(0,0)}
+$('#pbtn').onclick=function(){view('portal')};$('#home-l').onclick=function(e){e.preventDefault();view('home')};
+/* flow */
+var cur={},tm;
+function step(i){for(var j=0;j<5;j++)$('#s'+j).hidden=j!==i;var h=$('#s'+i+' h2');if(h){h.tabIndex=-1;h.focus()}}
+function closeF(){clearInterval(tm);$('#flow').className=''}
+$$('.cl').forEach(function(b){b.onclick=closeF});
+$('#sos').onclick=function(){cur={};$('#flow').className='on';step(0);var n=5;$('#cd').textContent=n;clearInterval(tm);tm=setInterval(function(){n--;if(n<=0){clearInterval(tm);step(1)}else $('#cd').textContent=n},1000)};
+$('#cx').onclick=closeF;$('#sk').onclick=function(){clearInterval(tm);step(1)};
+$('#dg').innerHTML=Object.keys(D).map(function(k){return'<button data-k="'+k+'" aria-pressed="false">'+D[k].n+'</button>'}).join('');
+function pick(k){cur.type=k;$$('#dg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});$('#e1').textContent=''}
+$('#dg').onclick=function(e){if(e.target.dataset.k)pick(e.target.dataset.k)};
+var sug=null;
+$('#img').onchange=function(){var f=this.files[0];cur.img='';if(!f)return;if(f.type.indexOf('image/')!==0||f.size>5e6){$('#e1').textContent='Choose an image file under 5 MB.';this.value='';return}cur.img=f.name};
+$('#ai').onclick=function(){var t=$('#kw').value.toLowerCase().trim(),o=$('#ao'),sc=[],tot=0;cur.kw=$('#kw').value.trim();
+Object.keys(D).forEach(function(k){var s=D[k].k.filter(function(w){return t.indexOf(w)>-1}).length;if(s){sc.push([k,s]);tot+=s}});sc.sort(function(a,b){return b[1]-a[1]});
+var im=cur.img?'<p>Photo “'+esc(cur.img)+'” attached as context only. It is not analysed here because no vision model is connected.</p>':'';
+if(!sc.length){sug=null;o.innerHTML='<p>No clear match. Please choose a category above.</p>'+im;return}
+sug=sc[0][0];var cf=Math.round(sc[0][1]/tot*100);
+o.innerHTML='<div class="card"><p>Suggested: <b>'+D[sug].n+'</b>. Keyword match confidence: '+cf+'% ('+(cf>=70?'moderate':'low')+'). This is a simple keyword check, not a verified diagnosis.'+(sc.length>1?' Other possibilities: '+sc.slice(1).map(function(x){return D[x[0]].n}).join(', ')+'.':'')+'</p><button id="us" class="sm">Use this</button> <span>or pick another above</span></div>'+im;
+$('#us').onclick=function(){pick(sug);o.innerHTML+='<p class="ok">Selected: '+D[sug].n+'</p>'}};
+$('#n1').onclick=function(){if(!cur.type){$('#e1').textContent='Select what is happening (or choose Other / Unknown).';return}step(2)};
+function setLoc(la,ln,acc,src){cur.loc={lat:la,lng:ln,acc:acc,src:src};$('#lm').innerHTML='<span class="ok">Location set ('+src+'): '+la.toFixed(5)+', '+ln.toFixed(5)+(acc?' ±'+Math.round(acc)+' m':'')+'</span><br>Area covered: about 10 km around this point.';$('#e2').textContent=''}
+$('#gps').onclick=function(){var m=$('#lm');if(!navigator.geolocation){m.textContent='Location is not supported here. Enter coordinates below.';return}m.textContent='Requesting location…';
+navigator.geolocation.getCurrentPosition(function(p){setLoc(p.coords.latitude,p.coords.longitude,p.coords.accuracy,'GPS')},function(e){m.innerHTML='<span class="err">'+(e.code===1?'Location permission denied.':e.code===3?'Location timed out.':'Location unavailable.')+' Enter coordinates below.</span>'},{enableHighAccuracy:true,timeout:12000})};
+$('#ml').onclick=function(){var a=parseFloat($('#la').value),b=parseFloat($('#lo2').value);if(isNaN(a)||isNaN(b)||a<-90||a>90||b<-180||b>180){$('#e2').textContent='Enter a valid latitude (-90 to 90) and longitude (-180 to 180).';return}setLoc(a,b,0,'manual')};
+$('#n2').onclick=function(){if(!cur.loc){$('#e2').textContent='Set your location first.';return}$('#sm').innerHTML='<b>'+D[cur.type].n+'</b><br>Location: '+cur.loc.lat.toFixed(5)+', '+cur.loc.lng.toFixed(5)+' ('+cur.loc.src+')<br>Keywords: '+esc(cur.kw||'none')+'<br>Photo: '+esc(cur.img||'none');step(3)};
+$('#sub').onclick=function(){var ds=$('#ds').value.trim();if(ds.length<3){$('#e3').textContent='Add a short description (at least 3 characters).';return}
+var on=navigator.onLine,d=D[cur.type],inj=$('#inj').checked,r=reps();
+var x={id:'SOS-'+Date.now().toString(36).toUpperCase(),type:cur.type,kw:cur.kw||'',img:cur.img||'',lat:cur.loc.lat,lng:cur.loc.lng,desc:ds,inj:inj,time:new Date().toISOString(),status:'New',sim:false,urg:inj?'Critical':(d.u>2?'High':'Medium'),needs:d.needs,sync:on?'saved':'pending',team:'',hist:[{t:new Date().toISOString(),m:'Report created'}]};
+r.unshift(x);if(!DB.set('sos',r)){$('#e3').textContent='Could not save on this device (storage unavailable). Call 112.';return}cur.rep=x;
+$('#st').innerHTML='<p><b>ID '+x.id+'</b></p>'+(on?'<p class="ok">Saved to this prototype’s local store.</p><p><span class="tag sim">SIMULATED</span> Responder notification is simulated. No real authority has been notified. Call 112.</p>':'<p class="err">NOT SENT: you are offline. Report is saved on this device and will sync when you reconnect.</p><p>Use the SMS fallback below and call 112 if possible.</p>');
+$('#gd').innerHTML='<ul>'+d.d.map(function(y){return'<li>'+y+'</li>'}).join('')+'</ul><p><b>Avoid:</b> '+d.a.join(' ')+'</p><p><b>Supplies:</b> '+d.s+'</p>';
+var body=encodeURIComponent('SOS '+d.n+' at '+x.lat.toFixed(5)+','+x.lng.toFixed(5)+'. '+ds);$('#sml').dataset.b=body;step(4)};
+$('#sml').onclick=function(e){var n=$('#smn').value.replace(/[^0-9+]/g,'');if(n.length<6){e.preventDefault();$('#smn').focus();return}this.href='sms:'+n+'?body='+this.dataset.b};
+$('#tomap').onclick=function(){closeF();view('home');rm(cur.loc?[cur.loc.lat,cur.loc.lng]:DC,cur.type);location.hash='facilities'};
+/* civilian map */
+var cm,cl,cc,fa={};
+function mk(map){if(typeof L==='undefined'){return null}var m=L.map(map,{zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,attributionControl:false});return m}
+function rm(c,type){var el=$('#cmap');if(!cm)cm=mk('cmap');if(!cm){$('#mmsg').textContent='Map library failed to load.';return}
+cc=c;fa={};(D[type||'other'].f).forEach(function(k){fa[k]=1});
+$('#flt').innerHTML=Object.keys(LG).map(function(k){return'<label><input type="checkbox" data-k="'+k+'"'+(fa[k]?' checked':'')+'>'+LG[k][0]+'</label>'}).join('');
+$$('#flt input').forEach(function(i){i.onchange=function(){fa[i.dataset.k]=i.checked?1:0;dr()}});cm.setView(c,11);dr();setTimeout(function(){cm.invalidateSize();cm.fitBounds(L.circle(c,{radius:10000}).getBounds())},60)}
+function dr(){if(cl)cl.remove();cl=L.layerGroup().addTo(cm);var c=cc,rows=[];
+L.circle(c,{radius:10000,color:'#2f80ed',weight:1,fillOpacity:.04}).addTo(cl);
+var me=L.circleMarker(c,{radius:9,color:'#fff',fillColor:'#d62828',fillOpacity:1,weight:3}).addTo(cl);me.on('click',function(){$('#minfo').textContent='You are here'+(c===DC?' (default centre: no location set yet)':'')});
+var all=fac(c[0],c[1]);reps().filter(function(r){return r.status!=='Resolved'}).forEach(function(r,i){all.push({c:'sos',n:'Active SOS incident '+(r.sim?'(sample)':''),lat:Math.round(r.lat*100)/100,lng:Math.round(r.lng*100)/100})});
+all.forEach(function(f){f.d=km(c[0],c[1],f.lat,f.lng)});all=all.filter(function(f){return fa[f.c]}).sort(function(a,b){return a.d-b.d});
+all.forEach(function(f){var m=L.circleMarker([f.lat,f.lng],{radius:8,color:'#fff',weight:2,fillColor:LG[f.c][1],fillOpacity:1}).addTo(cl);m.on('click',function(){$('#minfo').innerHTML='<b>'+esc(f.n)+'</b> ('+LG[f.c][0]+') · '+f.d.toFixed(1)+' km · <span class="tag sim">SIMULATED</span>'+(f.c==='sos'?' Location approximated for privacy.':' <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/directions?from='+c[0]+','+c[1]+'&to='+f.lat+','+f.lng+'">Directions</a>')})});
+$('#flist').innerHTML=all.filter(function(f){return f.c!=='sos'}).slice(0,6).map(function(f){return'<div class="card" style="margin-top:6px"><b>'+esc(f.n)+'</b> · '+LG[f.c][0]+' · '+f.d.toFixed(1)+' km <span class="tag sim">SIMULATED</span> <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/directions?from='+c[0]+','+c[1]+'&to='+f.lat+','+f.lng+'">Directions</a></div>'}).join('')}
+$('#loc2').onclick=function(){var m=$('#mmsg');m.textContent='Requesting location…';if(!navigator.geolocation){m.textContent='Location not supported. Showing default centre.';rm(DC,'other');return}
+navigator.geolocation.getCurrentPosition(function(p){m.textContent='';rm([p.coords.latitude,p.coords.longitude],'other')},function(){m.textContent='Location denied or unavailable. Showing default centre.';rm(DC,'other')},{timeout:12000})};
+rm(DC,'other');
+/* portal */
+var me=null,pm,pl,fails=0,U={'admin@demo.test':['admin','ADMIN-4821'],'medical@demo.test':['medical','MED-3057'],'fire@demo.test':['fire','FIRE-7712'],'police@demo.test':['police','POL-9034']};
+$('#fc').innerHTML='<option value="">All</option>'+Object.keys(D).map(function(k){return'<option value="'+k+'">'+D[k].n+'</option>'}).join('');
+$('#lf').onsubmit=function(e){e.preventDefault();var em=$('#em').value.trim().toLowerCase(),cd=$('#cd2').value,er=$('#le');
+if(!/^\S+@\S+\.\S+$/.test(em)||!cd){er.textContent='Enter a valid email and access code.';return}
+var u=U[em];if(!u||u[1]!==cd){fails++;er.textContent='Incorrect email or code.'+(fails>=3?' Locked for 10 seconds.':'');if(fails>=3){$('#lb').disabled=true;setTimeout(function(){fails=0;$('#lb').disabled=false;er.textContent=''},1e4)}return}
+fails=0;me={email:em,role:u[0]};er.textContent='';$('#cd2').value='';$('#lg').style.display='none';$('#db').style.display='block';$('#who').textContent='Command dashboard · '+me.role+' ('+em+')';rd()};
+$('#lo').onclick=function(){me=null;$('#db').style.display='none';$('#lg').style.display='block'};
+['fc','fs','fu'].forEach(function(i){$('#'+i).onchange=function(){rd()}});
+window.addEventListener('storage',function(){if(me)rd()});
+function can(x){return me.role==='admin'||x.needs.indexOf(me.role)>-1}
+function act(id,a,v){var r=reps(),x=r.filter(function(y){return y.id===id})[0];if(!x||!can(x))return;
+if(a==='acc'){x.status='Accepted'}else if(a==='res'){x.status='Resolved'}else if(a==='asg'){if(!v)return;x.status='Assigned';x.team=me.role+' '+v}
+x.hist.push({t:new Date().toISOString(),m:me.role+': '+(a==='acc'?'accepted':a==='res'?'marked resolved':'assigned '+v)});DB.set('sos',r);rd()}
+function rd(){if(!me)return;var r=reps(),fc=$('#fc').value,fs=$('#fs').value,fu=$('#fu').value;
+var L2=r.filter(function(x){return(!fc||x.type===fc)&&(!fs||x.status===fs)&&(!fu||x.urg===fu)});
+$('#kpi').innerHTML=[['Active',r.filter(function(x){return x.status!=='Resolved'}).length],['Critical',r.filter(function(x){return x.urg==='Critical'&&x.status!=='Resolved'}).length],['Pending sync',r.filter(function(x){return x.sync==='pending'}).length],['Resolved',r.filter(function(x){return x.status==='Resolved'}).length]].map(function(k){return'<div class="card"><b>'+k[1]+'</b>'+k[0]+'</div>'}).join('');
+if(!pm){pm=mk('pmap')}if(pm){if(pl)pl.remove();pl=L.layerGroup().addTo(pm);L2.forEach(function(x){L.circleMarker([x.lat,x.lng],{radius:9,color:'#fff',weight:2,fillColor:x.status==='Resolved'?'#27ae60':x.urg==='Critical'?'#d62828':'#f2994a',fillOpacity:1}).addTo(pl).on('click',function(){var e=document.getElementById('i-'+x.id);if(e)e.scrollIntoView()})});
+var b=L2.length?L2.map(function(x){return[x.lat,x.lng]}):[DC];pm.setView(b[0],10);if(b.length>1)pm.fitBounds(b,{padding:[30,30]});setTimeout(function(){pm.invalidateSize()},50)}
+$('#il').innerHTML=L2.length?L2.map(function(x){var ok=can(x),n=fac(x.lat,x.lng),near=['hosp','fire','pol'].map(function(k){var m=n.filter(function(f){return f.c===k}).map(function(f){return km(x.lat,x.lng,f.lat,f.lng)}).sort(function(a,b){return a-b})[0];return LG[k][0]+' '+m.toFixed(1)+' km'}).join(', ');
+return'<div class="card inc'+(x.urg==='Critical'?' c':'')+(x.status==='Resolved'?' r':'')+'" id="i-'+x.id+'" style="margin-bottom:10px"><b>'+x.id+' · '+D[x.type].n+'</b> <span class="tag'+(x.urg==='Critical'?' crit':'')+'">'+x.urg+'</span><span class="tag">'+x.status+'</span>'+(x.sim?'<span class="tag sim">SAMPLE</span>':'')+'<span class="tag">'+(x.sync==='pending'?'sync pending':'synced')+'</span><br>'+new Date(x.time).toLocaleString()+' · '+x.lat.toFixed(4)+', '+x.lng.toFixed(4)+'<br>'+esc(x.desc)+(x.inj?' <b>(injured or trapped)</b>':'')+'<br>Resources needed: '+x.needs.join(', ')+(x.team?' · Team: '+esc(x.team):'')+'<br><small>Nearest (simulated): '+near+'</small>'+
+(ok?'<div style="margin-top:8px">'+(x.status==='New'?'<button class="sm p" data-a="acc" data-i="'+x.id+'">Accept</button> ':'')+(x.status!=='Resolved'?'<select id="t-'+x.id+'"><option value="">Assign team…</option><option>Team Alpha</option><option>Team Bravo</option></select> <button class="sm" data-a="asg" data-i="'+x.id+'">Assign</button> <button class="sm" data-a="res" data-i="'+x.id+'">Mark resolved</button>':'')+'</div>':'<p><i>Your role cannot act on this incident.</i></p>')+
+'<details><summary>History ('+x.hist.length+')</summary><ul>'+x.hist.map(function(h){return'<li>'+new Date(h.t).toLocaleTimeString()+' '+esc(h.m)+'</li>'}).join('')+'</ul></details></div>'}).join(''):'<div class="card">No incidents match these filters.</div>'}
+$('#il').onclick=function(e){var b=e.target;if(!b.dataset.a)return;var s=document.getElementById('t-'+b.dataset.i);act(b.dataset.i,b.dataset.a,s?s.value:'')};
+/* ===== v2: terrain map, optional steps, location pin, AI, evacuation grounds (later declarations override earlier ones) ===== */
+LG.evac[0]='Evacuation / safe ground';var ct;
+function hh(x,y){var n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
+function vnz(x,y){var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return hh(xi,yi)*(1-u)*(1-v)+hh(xi+1,yi)*u*(1-v)+hh(xi,yi+1)*(1-u)*v+hh(xi+1,yi+1)*u*v}
+function elv(la,ln){var x=ln*12,y=la*12,e=0,a=.5,f=1;for(var i=0;i<5;i++){e+=a*vnz(x*f,y*f);f*=2;a/=2}return e}
+function w2l(u,v){return[Math.atan(Math.sinh(Math.PI*(1-2*v)))*180/Math.PI,u*360-180]}
+function tcol(e){if(e<.4)return[50+e*50,100+e*60,160+e*40];if(e<.43)return[226,214,168];if(e<.52)return[150,190,120];if(e<.6)return[110,160,95];if(e<.68)return[150,150,100];if(e<.76)return[160,130,100];return[205,200,195]}
+function tlayer(){if(!tlayer.c)tlayer.c=L.GridLayer.extend({createTile:function(c){var n=256*Math.pow(2,c.z),N=48,k=256/N,t=document.createElement('canvas'),s=document.createElement('canvas');t.width=t.height=256;s.width=s.height=N;var sx=s.getContext('2d'),im=sx.createImageData(N,N);
+for(var j=0;j<N;j++)for(var i=0;i<N;i++){var px=c.x*256+(i+.5)*k,py=c.y*256+(j+.5)*k,p=w2l(px/n,py/n),q=w2l((px+k)/n,(py+k)/n),e=elv(p[0],p[1]),e2=elv(q[0],q[1]),col=tcol(e),sh=e<.4?0:Math.max(-.3,Math.min(.3,(e-e2)*n*1.4e-5)),ln=(e>.4&&(e*28)%1<.07)?.9:1,o=(j*N+i)*4;im.data[o]=col[0]*(1+sh)*ln;im.data[o+1]=col[1]*(1+sh)*ln;im.data[o+2]=col[2]*(1+sh)*ln;im.data[o+3]=255}
+sx.putImageData(im,0,0);var tx=t.getContext('2d');tx.imageSmoothingEnabled=true;tx.drawImage(s,0,0,256,256);return t}});return tlayer.c}
+function mk(id){if(typeof L==='undefined')return null;var m=L.map(id,{zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,attributionControl:false,minZoom:8,maxZoom:15});new (tlayer())({minZoom:8,maxZoom:15}).addTo(m);return m}
+function evt(t){return({earthquake:'Open ground away from buildings, trees and power lines.',flood:'High ground above the expected water level, away from rivers and low areas.',cyclone:'Strong shelters on high ground, inland and away from the coast.',wildfire:'Wide cleared ground or areas near water, upwind of the fire.',collapse:'Open assembly area well away from damaged structures.',landslide:'Flat, stable ground away from slopes and drainage channels.'})[t]||'Open, flat ground away from hazards.'}
+function fac(la,ln,type){type=type||'other';var o=[['hosp',.03,.02],['hosp',-.05,.04],['pharm',.01,-.015],['fire',-.02,-.03],['pol',.04,-.02]].map(function(a,i){var y=la+a[1],x=ln+a[2],t=0;while(elv(y,x)<.43&&t++<12){y+=.004*(a[1]>0?1:-1);x+=.004*(a[2]>0?1:-1)}return{c:a[0],n:'Sample '+LG[a[0]][0].toLowerCase()+' '+(i+1),lat:y,lng:x}});
+var cand=[];for(var a=0;a<36;a++){var rr=.03+.02*(a%3),t=a*Math.PI/18,y=la+rr*Math.sin(t),x=ln+rr*Math.cos(t),e=elv(y,x),s=Math.abs(elv(y+.004,x)-e)+Math.abs(elv(y,x+.004)-e),sc;if(e<.44)continue;
+if(type==='flood'||type==='cyclone')sc=e*3-s*6;else if(type==='wildfire')sc=-Math.abs(e-.46)*3-s*5;else if(type==='landslide')sc=-s*8-Math.max(0,e-.6)*3;else sc=-s*8;cand.push({lat:y,lng:x,sc:sc})}
+cand.sort(function(p,q){return q.sc-p.sc});var pk=[];cand.forEach(function(p){if(pk.length<4&&pk.every(function(q){return Math.abs(q.lat-p.lat)+Math.abs(q.lng-p.lng)>.03}))pk.push(p)});
+pk.forEach(function(p,i){o.push({c:i<2?'evac':'shel',n:(i<2?'Simulated safe ground ':'Simulated shelter site ')+(i<2?i+1:i-1),lat:p.lat,lng:p.lng,w:evt(type)})});return o}
+function info(f,c){return'<b>'+esc(f.n)+'</b> ('+LG[f.c][0]+') · '+f.d.toFixed(1)+' km · <span class="tag sim">SIMULATED</span>'+(f.w?'<br>'+esc(f.w):'')+(f.c==='sos'?' Location approximated for privacy.':' <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/directions?from='+c[0]+','+c[1]+'&to='+f.lat+','+f.lng+'">Directions</a>')}
+function rm(c,type){if(!cm)cm=mk('cmap');if(!cm){$('#mmsg').textContent='Map library failed to load.';return}cc=c;ct=type||'other';fa={};D[ct].f.forEach(function(k){fa[k]=1});fa.evac=1;
+$('#flt').innerHTML=Object.keys(LG).map(function(k){return'<label><input type="checkbox" data-k="'+k+'"'+(fa[k]?' checked':'')+'>'+LG[k][0]+'</label>'}).join('');$$('#flt input').forEach(function(i){i.onchange=function(){fa[i.dataset.k]=i.checked?1:0;dr()}});cm.setView(c,11);dr();setTimeout(function(){cm.invalidateSize();cm.fitBounds(L.circle(c,{radius:10000}).getBounds())},60)}
+function dr(){if(cl)cl.remove();cl=L.layerGroup().addTo(cm);var c=cc,home=c[0]===DC[0]&&c[1]===DC[1];L.circle(c,{radius:10000,color:'#2f80ed',weight:2,fillOpacity:.05}).addTo(cl);
+L.circleMarker(c,{radius:9,color:'#fff',fillColor:'#d62828',fillOpacity:1,weight:3}).addTo(cl).on('click',function(){$('#minfo').textContent='You are here'+(home?' (default centre: no location set yet)':'')});
+var all=fac(c[0],c[1],ct);reps().filter(function(r){return r.status!=='Resolved'}).forEach(function(r){all.push({c:'sos',n:'Active SOS incident'+(r.sim?' (sample)':''),lat:Math.round(r.lat*100)/100,lng:Math.round(r.lng*100)/100})});
+all.forEach(function(f){f.d=km(c[0],c[1],f.lat,f.lng)});all=all.filter(function(f){return fa[f.c]});
+all.forEach(function(f){L.circleMarker([f.lat,f.lng],{radius:f.c==='evac'?10:8,color:'#fff',weight:2,fillColor:LG[f.c][1],fillOpacity:1}).addTo(cl).on('click',function(){$('#minfo').innerHTML=info(f,c)})});
+$('#flist').innerHTML=all.filter(function(f){return f.c!=='sos'}).sort(function(a,b){return(a.c==='evac'?0:1)-(b.c==='evac'?0:1)||a.d-b.d}).slice(0,8).map(function(f){return'<div class="card" style="margin-top:6px">'+info(f,c)+'</div>'}).join('')}
+/* keywords */
+function kc(t){t=(t||'').toLowerCase();var K={earthquake:['earthquake','quake','shaking','shake','tremor','aftershock','crack','भूकंप','भूकम्प'],flood:['flood','water','rising','submerged','overflow','river','waterlogged','rain','drown','dam ','बाढ','पूर','पाणी','पानी'],cyclone:['cyclone','storm','hurricane','wind','surge','coast','typhoon','gale','चक्रीवादळ','चक्रवात','तूफ'],wildfire:['fire','smoke','burn','forest','flame','blaze','आग','जंगल','धूर'],collapse:['collaps','rubble','trapped','debris','fell','building','wall','roof','इमारत','कोसळ','मलबा'],landslide:['landslide','mudslide','slope','hill','boulder','mud','rockfall','दरड','भूस्खलन']},sc=[],tot=0;
+Object.keys(K).forEach(function(k){var s=K[k].filter(function(w){return t.indexOf(w)>-1}).length;if(s){sc.push([k,s]);tot+=s}});if(!sc.length)return null;sc.sort(function(a,b){return b[1]-a[1]});return{k:sc[0][0],cf:Math.round(sc[0][1]/tot*100),alt:sc.slice(1).map(function(x){return x[0]})}}
+function showSug(c,app){var o=$('#ao'),h;if(!c)h='<p>No keyword match yet. Try “Ask AI to identify” or pick a category above.</p>';else{h='<div class="card"><p>Looks like <b>'+D[c.k].n+'</b> (keyword match '+c.cf+'%, not verified).'+(c.alt.length?' Also possible: '+c.alt.map(function(a){return D[a].n}).join(', ')+'.':'')+'</p><button class="sm" id="us">Use this</button></div>'}if(app)o.innerHTML+=h;else o.innerHTML=h;var u=$('#us');if(u&&c)u.onclick=function(){pick(c.k);this.textContent='Selected'}}
+var kt;$('#kw').oninput=function(){clearTimeout(kt);var v=this.value;kt=setTimeout(function(){cur.kw=v.trim();if(!v.trim()){$('#ao').innerHTML='';return}showSug(kc(v))},300)};
+$('#img').onchange=function(){var f=this.files[0];cur.img='';cur.file=null;if(!f)return;if(f.type.indexOf('image/')!==0||f.size>5e6){$('#e1').textContent='Choose an image file under 5 MB.';this.value='';return}$('#e1').textContent='';cur.img=f.name;cur.file=f};
+async function smp(){try{return typeof claude!=='undefined'?await claude.use('sample'):null}catch(e){return null}}
+$('#ai').onclick=async function(){var t=$('#kw').value.trim(),o=$('#ao');cur.kw=t;if(!t&&!cur.file){o.textContent='Type a few words or attach a photo first.';return}o.textContent='AI is analysing…';var s=await smp(),c=kc(t);
+if(s){try{var opt={modelTier:'quick',cache:false};if(cur.file){try{var lm=await s.limits();if(lm&&lm.images)opt.images=[cur.file]}catch(e){}}
+var r=await s.json('You identify disaster types for an emergency app in India. Categories: earthquake, flood, cyclone, wildfire, collapse (building collapse), landslide, other. The text may be in any language. Text: '+JSON.stringify(t||'(none)')+(opt.images?'. A photo is attached.':'')+'. Reply with JSON only: {"category":"<id>","confidence":<0-100 integer>,"reason":"<one short sentence>","alternatives":["<id>"]}. Use other with low confidence if unclear. Never claim certainty.',opt);
+var k=(r&&typeof r.category==='string'&&Object.prototype.hasOwnProperty.call(D,r.category))?r.category:'other',cf=Math.max(0,Math.min(100,parseInt(r&&r.confidence,10)||0));
+o.innerHTML='<div class="card"><p>AI suggests: <b>'+D[k].n+'</b>, confidence about '+cf+'%. '+esc((r&&r.reason)||'')+' This is a suggestion, not a verified diagnosis.'+(cur.file&&!opt.images?' The photo could not be analysed here.':'')+'</p><button class="sm" id="us">Use this</button></div>';$('#us').onclick=function(){pick(k);this.textContent='Selected'};return}catch(e){}}
+o.innerHTML='<p>AI is unavailable here, so this is a basic keyword check.</p>';showSug(c,true)};
+$('#n1').onclick=function(){cur.kw=$('#kw').value.trim();if(!cur.type){var c=kc(cur.kw);cur.type=c?c.k:'other';if(c)pick(c.k)}step(2);initPick();autoGPS()};
+/* location */
+var pm2,pk2;
+function initPick(){if(typeof L==='undefined')return;if(!pm2){pm2=mk('pick');pm2.on('click',function(e){setLoc(e.latlng.lat,e.latlng.lng,0,'map pin')})}pm2.setView(cur.loc?[cur.loc.lat,cur.loc.lng]:DC,cur.loc?14:10);setTimeout(function(){pm2.invalidateSize()},80)}
+function setLoc(la,ln,acc,src){cur.loc={lat:la,lng:ln,acc:acc,src:src};$('#lm').innerHTML='<span class="ok">Location set ('+src+'): '+la.toFixed(5)+', '+ln.toFixed(5)+(acc?' ±'+Math.round(acc)+' m':'')+'</span><br>Area covered: about 10 km around this point.';$('#e2').textContent='';if(pm2){if(pk2)pk2.remove();pk2=L.circleMarker([la,ln],{radius:10,color:'#fff',weight:3,fillColor:'#d62828',fillOpacity:1}).addTo(pm2);pm2.setView([la,ln],Math.max(pm2.getZoom(),13))}}
+function autoGPS(){var m=$('#lm');if(!navigator.geolocation){m.textContent='This browser cannot share location. Tap the map to drop a pin.';return}m.textContent='Asking your browser for location permission…';navigator.geolocation.getCurrentPosition(function(p){setLoc(p.coords.latitude,p.coords.longitude,p.coords.accuracy,'GPS')},function(e){m.innerHTML='<span class="err">'+(e.code===1?'Location was denied or blocked (your browser or this embedded page may block it).':'Location unavailable.')+' Tap the map to drop a pin, or type coordinates.</span>'},{enableHighAccuracy:true,timeout:12000})}
+$('#gps').onclick=autoGPS;
+$('#n2').onclick=function(){var p=cur.loc;$('#sm').innerHTML='<b>'+D[cur.type||'other'].n+'</b><br>Location: '+(p?p.lat.toFixed(5)+', '+p.lng.toFixed(5)+' ('+p.src+')':'not provided')+'<br>Keywords: '+esc(cur.kw||'none')+'<br>Photo: '+esc(cur.img||'none');step(3)};
+/* submit, evacuation grounds, AI guidance */
+function showEv(x){var f=fac(x.lat,x.lng,x.type).filter(function(f){return f.c==='evac'||f.c==='shel'}).map(function(f){f.d=km(x.lat,x.lng,f.lat,f.lng);return f}).sort(function(a,b){return(a.c==='evac'?0:1)-(b.c==='evac'?0:1)||a.d-b.d});$('#ev').innerHTML='<p><b>For '+D[x.type].n+':</b> '+esc(evt(x.type))+'</p>'+(f.length?f.map(function(g){return'<div class="card" style="margin-bottom:6px">'+info(g,[x.lat,x.lng])+'</div>'}).join(''):'<p>No suitable ground found nearby in the sample data.</p>')+'<p><small>Positions are simulated from the prototype’s generated terrain, not verified. Follow local authority instructions.</small></p>'}
+function ul(a){return'<ul>'+(Array.isArray(a)?a:[]).slice(0,8).map(function(s){return'<li>'+esc(s)+'</li>'}).join('')+'</ul>'}
+async function aiGuide(x){var o=$('#ai2'),h='<h3>AI safety guidance for your situation</h3>';if(!navigator.onLine){o.innerHTML=h+'<p>AI guidance needs internet. Standard guidance above applies.</p>';return}o.innerHTML=h+'<p>Preparing guidance…</p>';var s=await smp();if(!s){o.innerHTML=h+'<p>AI guidance is not available in this view. Standard guidance above applies.</p>';return}
+try{var r=await s.json('You are an emergency safety assistant inside a disaster reporting app in India. Give protective guidance based on public advice from NDMA India, WHO and the Red Cross. Situation: disaster='+JSON.stringify(D[x.type].n)+'; keywords='+JSON.stringify(x.kw||'none')+'; description='+JSON.stringify(x.desc)+'; people injured or trapped='+x.inj+'. Rules: say what to do in the next minute first; at most 6 steps, each under 20 words; at most 3 things to avoid; 2 evacuation tips specific to this disaster; tell them to call 112 if they can; never promise rescue; do not invent facts about the place. Reply with JSON only: {"urgent":"<one sentence>","steps":["..."],"avoid":["..."],"evacuation":["..."]}',{modelTier:'quick',cache:false});
+o.innerHTML=h+'<p><b>'+esc((r&&r.urgent)||'')+'</b></p><b>Steps</b>'+ul(r&&r.steps)+'<b>Avoid</b>'+ul(r&&r.avoid)+'<b>Evacuation</b>'+ul(r&&r.evacuation)+'<p><small>AI-generated, general guidance. Follow local authorities.</small></p>'}catch(e){o.innerHTML=h+'<p>AI guidance could not be generated'+(e&&e.code==='not_granted'?' (permission declined)':'')+'. Standard guidance above applies.</p>'}}
+$('#sub').onclick=function(){cur.type=cur.type||'other';var d=D[cur.type],ds=$('#ds').value.trim()||'No description given',on=navigator.onLine,inj=$('#inj').checked,r=reps(),p=cur.loc||{lat:DC[0],lng:DC[1]};
+var x={id:'SOS-'+Date.now().toString(36).toUpperCase(),type:cur.type,kw:cur.kw||'',img:cur.img||'',lat:p.lat,lng:p.lng,noloc:!cur.loc,desc:ds,inj:inj,time:new Date().toISOString(),status:'New',sim:false,urg:inj?'Critical':(d.u>2?'High':'Medium'),needs:d.needs,sync:on?'saved':'pending',team:'',hist:[{t:new Date().toISOString(),m:'Report created'}]};
+r.unshift(x);if(!DB.set('sos',r)){$('#e3').textContent='Could not save on this device (storage unavailable). Call 112.';return}cur.rep=x;
+$('#st').innerHTML='<p><b>ID '+x.id+'</b></p>'+(on?'<p class="ok">Saved to this prototype’s local store.</p><p><span class="tag sim">SIMULATED</span> Responder notification is simulated. No real authority has been notified. Call 112.</p>':'<p class="err">NOT SENT: you are offline. Report is saved on this device and will sync when you reconnect.</p><p>Use the SMS fallback below and call 112 if possible.</p>')+(x.noloc?'<p class="err">No location was given, so responders would not know where you are.</p>':'');
+$('#gd').innerHTML='<ul>'+d.d.map(function(y){return'<li>'+y+'</li>'}).join('')+'</ul><p><b>Avoid:</b> '+d.a.join(' ')+'</p><p><b>Supplies:</b> '+d.s+'</p>';
+$('#sml').dataset.b=encodeURIComponent('SOS '+d.n+(x.noloc?'':' at '+x.lat.toFixed(5)+','+x.lng.toFixed(5))+'. '+ds);showEv(x);step(4);aiGuide(x)};
+</script>
+</body>
+</html>
